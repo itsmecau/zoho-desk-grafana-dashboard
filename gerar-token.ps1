@@ -3,7 +3,7 @@
 
 $ErrorActionPreference = "Stop"
 $envFile = Join-Path $PSScriptRoot ".env"
-if (-not (Test-Path $envFile)) { Write-Host "Arquivo .env não encontrado. Faça a Etapa 4 do README primeiro." -ForegroundColor Red; exit 1 }
+if (-not (Test-Path $envFile)) { Write-Host "Arquivo .env não encontrado. Copie .env.example para .env e preencha ZOHO_CLIENT_ID e ZOHO_CLIENT_SECRET." -ForegroundColor Red; exit 1 }
 
 $linhas = Get-Content $envFile -Encoding UTF8
 $cfg = @{}
@@ -27,7 +27,7 @@ if ($r.error) {
     $dica = switch ($r.error) {
         "invalid_code"   { "O código expirou (vale 10 min) ou já foi usado. Gere outro e rode o script de novo." }
         "invalid_client" { "Client ID ou Client Secret do .env não batem com o Self Client." }
-        default          { "Confira os passos da Etapa 3 do README." }
+        default          { "Confira a seção 'Usar com um Zoho Desk de verdade' do README." }
     }
     Write-Host "Erro do Zoho: $($r.error). $dica" -ForegroundColor Red; exit 1
 }

@@ -103,7 +103,17 @@ docker compose -f docker-compose.demo.yml -p zdemo down -v
 1. Crie um **Self Client** em [api-console.zoho.com](https://api-console.zoho.com) e gere um código com o escopo
    `Desk.tickets.READ,Desk.tickets.UPDATE,Desk.contacts.READ,Desk.basic.READ,Desk.settings.READ,Desk.search.READ`.
 2. Copie `.env.example` para `.env` e preencha Client ID, Client Secret e o ID da organização.
-3. Troque o código pelo refresh token (Windows): `powershell -ExecutionPolicy Bypass -File .\gerar-token.ps1`.
+3. Troque o código pelo refresh token e coloque em `ZOHO_REFRESH_TOKEN` no `.env`:
+   - Windows: `powershell -ExecutionPolicy Bypass -File .\gerar-token.ps1` (pede o código e já grava no `.env`).
+   - Linux/macOS:
+
+     ```bash
+     curl -s -X POST https://accounts.zoho.com/oauth/v2/token \
+       -d grant_type=authorization_code -d client_id=SEU_CLIENT_ID \
+       -d client_secret=SEU_CLIENT_SECRET -d code=CODIGO_GERADO
+     ```
+
+     e copie o valor de `refresh_token` da resposta.
 4. (Opcional) Token do ClickUp e dados de SMTP para os alertas, no `.env`.
 5. Suba tudo:
 

@@ -1,0 +1,46 @@
+# Modo demonstração: dashboard com dados FICTÍCIOS, sem Zoho Desk nem ClickUp.
+#   docker compose -f docker-compose.demo.yml -p zdemo up -d --build
+#   abra http://localhost:3001   (acesso sem login, somente visualização)
+#   para remover: docker compose -f docker-compose.demo.yml -p zdemo down -v
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: zohodesk
+      POSTGRES_USER: zohodesk
+      POSTGRES_PASSWORD: demo
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zohodesk -d zohodesk"]
+      interval: 3s
+      retries: 30
+
+  dados-demo:
+    build: ./sync
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://zohodesk:demo@postgres:5432/zohodesk
+      GRAFANA_DB_PASSWORD: grafana_ro
+    volumes:
+      - ./demo:/demo:ro
+    command: ["python", "/demo/gerar_dados_demo.py"]
+
+  grafana:
+    image: grafana/grafana-oss:11.3.0
+    depends_on:
+      dados-demo:
+        condition: service_completed_successfully
+    ports:
+      - "3001:3000"
+    environment:
+      GRAFANA_DB_PASSWORD: grafana_ro
+      GF_DEFAULT_LOCALE: pt-BR
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/zohodesk-operacional.json
+    volumes:
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro

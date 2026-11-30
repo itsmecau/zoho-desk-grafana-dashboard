@@ -1,0 +1,2424 @@
+{
+  "uid": "zohodesk-operacional",
+  "title": "Zoho Desk — Operacional",
+  "tags": [
+    "zohodesk",
+    "suporte"
+  ],
+  "timezone": "America/Sao_Paulo",
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "refresh": "5m",
+  "schemaVersion": 39,
+  "editable": true,
+  "graphTooltip": 1,
+  "templating": {
+    "list": [
+      {
+        "type": "query",
+        "name": "cliente",
+        "label": "Cliente",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "zohodesk-pg"
+        },
+        "query": "SELECT DISTINCT cliente FROM v_tickets ORDER BY 1",
+        "definition": "SELECT DISTINCT cliente FROM v_tickets ORDER BY 1",
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 0,
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "prioridade",
+        "label": "Prioridade",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "zohodesk-pg"
+        },
+        "query": "SELECT DISTINCT prioridade_padrao FROM v_tickets ORDER BY 1",
+        "definition": "SELECT DISTINCT prioridade_padrao FROM v_tickets ORDER BY 1",
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 0,
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "responsavel",
+        "label": "Responsável",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "zohodesk-pg"
+        },
+        "query": "SELECT DISTINCT responsavel FROM v_tickets ORDER BY 1",
+        "definition": "SELECT DISTINCT responsavel FROM v_tickets ORDER BY 1",
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 0,
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "situacao",
+        "label": "Status",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "zohodesk-pg"
+        },
+        "query": "SELECT DISTINCT situacao FROM v_tickets ORDER BY 1",
+        "definition": "SELECT DISTINCT situacao FROM v_tickets ORDER BY 1",
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 0,
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "mes",
+        "label": "Mês (FCR e CSAT)",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "zohodesk-pg"
+        },
+        "query": "SELECT __text, __value FROM (SELECT 'Mês atual' AS __text, 'atual' AS __value, 0 AS o UNION ALL SELECT 'Período selecionado', 'periodo', 1 UNION ALL SELECT to_char(m, 'MM/YYYY'), to_char(m, 'YYYY-MM'), 2 FROM generate_series(date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') - interval '11 months', date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo'), interval '1 month') AS m) x ORDER BY o, __value DESC",
+        "definition": "SELECT __text, __value FROM (SELECT 'Mês atual' AS __text, 'atual' AS __value, 0 AS o UNION ALL SELECT 'Período selecionado', 'periodo', 1 UNION ALL SELECT to_char(m, 'MM/YYYY'), to_char(m, 'YYYY-MM'), 2 FROM generate_series(date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') - interval '11 months', date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo'), interval '1 month') AS m) x ORDER BY o, __value DESC",
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "selected": true,
+          "text": "Mês atual",
+          "value": "atual"
+        },
+        "refresh": 2,
+        "sort": 0,
+        "options": []
+      },
+      {
+        "type": "custom",
+        "name": "agrupamento",
+        "label": "Agrupar por",
+        "query": "Semana : week, Mês : month",
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "selected": true,
+          "text": "Semana",
+          "value": "week"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "Semana",
+            "value": "week"
+          },
+          {
+            "selected": false,
+            "text": "Mês",
+            "value": "month"
+          }
+        ]
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Visão geral (agora)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Tickets no ano",
+      "description": "Tickets criados desde 1º de janeiro do ano corrente. Não depende do seletor de período.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) FROM v_tickets WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND criado_em >= date_trunc('year', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Em aberto agora",
+      "description": "Tickets que não estão fechados (status do tipo Open ou On Hold).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) FROM v_tickets WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND aberto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Vencidos (> 5 dias úteis)",
+      "description": "Em aberto há mais de 5 dias úteis desde a criação. Não contam sábados, domingos e feriados.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) FROM v_tickets WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND vencido"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Clientes ativos (30 dias)",
+      "description": "Clientes (contas) diferentes que abriram pelo menos um ticket nos últimos 30 dias.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(DISTINCT conta_id) FROM v_tickets WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND conta_id IS NOT NULL AND criado_em >= now() - interval '30 days'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 6,
+      "type": "row",
+      "title": "Resolução (tickets fechados no período selecionado)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Resolvidos em até 5 dias úteis",
+      "description": "Dos tickets fechados no período, quantos % foram resolvidos em até 5 dias úteis após a abertura.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT 100.0 * avg(resolvido_no_prazo::int) FROM v_tickets WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND dias_uteis_resolucao IS NOT NULL AND $__timeFilter(fechado_em)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 75
+              },
+              {
+                "color": "green",
+                "value": 90
+              }
+            ]
+          },
+          "noValue": "—",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Tempo de resolução — mediana (período selecionado)",
+      "description": "Dos tickets fechados no período escolhido no canto superior direito (ex.: Last 7 days, This month, This year), metade foi resolvida em até este número de dias úteis. Os filtros do topo também valem.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 6,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY dias_uteis_resolucao) FROM v_tickets WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND dias_uteis_resolucao IS NOT NULL AND $__timeFilter(fechado_em)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: dias úteis",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "—",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "FCR — uma só resposta (${mes:text})",
+      "description": "FCR (First Contact Resolution): dos tickets fechados no mês escolhido em \"Mês\" (no topo) que receberam resposta da equipe, quantos % foram resolvidos com UMA única resposta do agente. Tickets fechados sem nenhuma resposta não entram na conta. Verde: 70% ou mais. Laranja: 50% a 69%. Vermelho: abaixo de 50%.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT 100.0 * count(*) FILTER (WHERE respostas_agente = 1)\n       / NULLIF(count(*) FILTER (WHERE respostas_agente >= 1), 0)\nFROM v_tickets\nWHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND NOT aberto AND (CASE '$mes' WHEN 'periodo' THEN $__timeFilter(fechado_em) WHEN 'atual' THEN date_trunc('month', fechado_em AT TIME ZONE 'America/Sao_Paulo') = date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') ELSE to_char(fechado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM') = '$mes' END)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 50
+              },
+              {
+                "color": "green",
+                "value": 70
+              }
+            ]
+          },
+          "noValue": "—",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Abertos sem responsável",
+      "description": "Tickets em aberto que ninguém pegou ainda.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 6,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) FROM v_tickets WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND aberto AND responsavel_id IS NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 11,
+      "type": "barchart",
+      "title": "Quanto tempo levamos para resolver (por mês de fechamento)",
+      "description": "Em dias úteis, para os tickets fechados em cada mês. Barra azul: metade dos tickets foi resolvida em até esse número de dias (o tempo típico). Barra roxa: 9 em cada 10 tickets foram resolvidos em até esse número de dias (mostra os casos que se arrastam). Barras menores = melhor. O primeiro mês pode estar incompleto, conforme o período selecionado.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT to_char(date_trunc('month', fechado_em AT TIME ZONE 'America/Sao_Paulo'), 'MM/YYYY') AS \"Mês\",\n       percentile_cont(0.5) WITHIN GROUP (ORDER BY dias_uteis_resolucao) AS \"Tempo típico (metade dos tickets)\",\n       percentile_cont(0.9) WITHIN GROUP (ORDER BY dias_uteis_resolucao) AS \"Casos demorados (90% dos tickets)\"\nFROM v_tickets\nWHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND dias_uteis_resolucao IS NOT NULL AND $__timeFilter(fechado_em)\nGROUP BY date_trunc('month', fechado_em AT TIME ZONE 'America/Sao_Paulo') ORDER BY date_trunc('month', fechado_em AT TIME ZONE 'America/Sao_Paulo')"
+        }
+      ],
+      "options": {
+        "xField": "Mês",
+        "orientation": "vertical",
+        "showValue": "always",
+        "groupWidth": 0.7,
+        "barWidth": 0.9,
+        "stacking": "none",
+        "xTickLabelRotation": 0,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "unit": "suffix: d",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tempo típico (metade dos tickets)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Casos demorados (90% dos tickets)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "type": "barchart",
+      "title": "% resolvido em até 5 dias úteis (por mês de fechamento)",
+      "description": "Dos tickets fechados em cada mês, quantos % foram resolvidos em até 5 dias úteis. Verde: 90% ou mais. Laranja: de 75% a 89%. Vermelho: abaixo de 75%. Barras maiores = melhor.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 10,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT to_char(date_trunc('month', fechado_em AT TIME ZONE 'America/Sao_Paulo'), 'MM/YYYY') AS \"Mês\",\n       100.0 * avg(resolvido_no_prazo::int) AS \"% no prazo\"\nFROM v_tickets\nWHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND dias_uteis_resolucao IS NOT NULL AND $__timeFilter(fechado_em)\nGROUP BY date_trunc('month', fechado_em AT TIME ZONE 'America/Sao_Paulo') ORDER BY date_trunc('month', fechado_em AT TIME ZONE 'America/Sao_Paulo')"
+        }
+      ],
+      "options": {
+        "xField": "Mês",
+        "orientation": "vertical",
+        "showValue": "always",
+        "groupWidth": 0.7,
+        "barWidth": 0.9,
+        "stacking": "none",
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 75
+              },
+              {
+                "color": "green",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "type": "barchart",
+      "title": "Entrada × saída por ${agrupamento:text}",
+      "description": "Escolha semana ou mês em \"Agrupar por\", no topo. Azul: tickets criados no período. Verde: tickets fechados no período. Laranja: quantos ficaram em aberto no fim do período. Se o azul fica maior que o verde por vários períodos seguidos, a fila está crescendo. Mostra só semanas/meses que começam dentro do intervalo escolhido; o último pode estar em andamento.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH periodos AS (\n  SELECT s AS ini_local, s AT TIME ZONE 'America/Sao_Paulo' AS ini,\n         (s + ('1 ' || '$agrupamento')::interval) AT TIME ZONE 'America/Sao_Paulo' AS fim\n  FROM generate_series(date_trunc('$agrupamento', $__timeFrom()::timestamptz AT TIME ZONE 'America/Sao_Paulo'),\n                       date_trunc('$agrupamento', $__timeTo()::timestamptz AT TIME ZONE 'America/Sao_Paulo'),\n                       ('1 ' || '$agrupamento')::interval) AS s\n)\nSELECT CASE WHEN '$agrupamento' = 'week' THEN 'Sem. ' || to_char(w.ini_local, 'DD/MM')\n            ELSE to_char(w.ini_local, 'MM/YYYY') END AS \"Período\",\n  (SELECT count(*) FROM v_tickets WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND criado_em >= w.ini AND criado_em < w.fim) AS \"Criados\",\n  (SELECT count(*) FROM v_tickets WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND NOT aberto AND fechado_em >= w.ini AND fechado_em < w.fim) AS \"Fechados\",\n  (SELECT count(*) FROM v_tickets WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND criado_em < w.fim\n      AND (aberto OR fechado_em IS NULL OR fechado_em >= w.fim)) AS \"Em aberto no fim do período\"\nFROM periodos w\nWHERE w.ini >= $__timeFrom()::timestamptz   -- só períodos que começam dentro do intervalo escolhido\nORDER BY w.ini"
+        }
+      ],
+      "options": {
+        "xField": "Período",
+        "orientation": "vertical",
+        "showValue": "always",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.9,
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "text": {
+          "valueSize": 11
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Criados"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Fechados"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Em aberto no fim do período"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "type": "row",
+      "title": "Satisfação do cliente (CSAT)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Avaliações recebidas (${mes:text})",
+      "description": "Quantas avaliações de satisfação os clientes deram no mês escolhido em \"Mês\" (no topo). Considera todas as avaliações do Zoho Desk; os filtros de cliente, prioridade, responsável e status não se aplicam aqui.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) FROM avaliacoes WHERE (CASE '$mes' WHEN 'periodo' THEN $__timeFilter(avaliado_em) WHEN 'atual' THEN date_trunc('month', avaliado_em AT TIME ZONE 'America/Sao_Paulo') = date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') ELSE to_char(avaliado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM') = '$mes' END)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "Avaliações positivas (${mes:text})",
+      "description": "Das avaliações recebidas no mês escolhido, quantos % foram positivas (\"Bom\"). Verde: 90% ou mais. Laranja: 75% a 89%. Vermelho: abaixo de 75%.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT 100.0 * count(*) FILTER (WHERE nota = 'GOOD') / NULLIF(count(*), 0) FROM avaliacoes WHERE (CASE '$mes' WHEN 'periodo' THEN $__timeFilter(avaliado_em) WHEN 'atual' THEN date_trunc('month', avaliado_em AT TIME ZONE 'America/Sao_Paulo') = date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') ELSE to_char(avaliado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM') = '$mes' END)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 75
+              },
+              {
+                "color": "green",
+                "value": 90
+              }
+            ]
+          },
+          "noValue": "—",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 17,
+      "type": "barchart",
+      "title": "Avaliações por mês (ano corrente)",
+      "description": "Quantas avaliações de satisfação chegaram em cada mês do ano, separadas em positivas (Bom), neutras (Ok) e negativas (Ruim). Mostra também os meses sem nenhuma avaliação.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 29,
+        "w": 18,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT to_char(m, 'MM/YYYY') AS \"Mês\",\n       count(a.id) FILTER (WHERE a.nota = 'GOOD') AS \"Positivas\",\n       count(a.id) FILTER (WHERE a.nota = 'OKAY') AS \"Neutras\",\n       count(a.id) FILTER (WHERE a.nota = 'BAD')  AS \"Negativas\"\nFROM generate_series(date_trunc('year', now() AT TIME ZONE 'America/Sao_Paulo'), date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo'),\n                     interval '1 month') AS m\nLEFT JOIN avaliacoes a ON date_trunc('month', a.avaliado_em AT TIME ZONE 'America/Sao_Paulo') = m\nGROUP BY m ORDER BY m"
+        }
+      ],
+      "options": {
+        "xField": "Mês",
+        "orientation": "vertical",
+        "showValue": "auto",
+        "stacking": "normal",
+        "groupWidth": 0.6,
+        "barWidth": 0.9,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Positivas"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Neutras"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Negativas"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 18,
+      "type": "barchart",
+      "title": "Tickets por mês (ano corrente)",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT to_char(date_trunc('month', criado_em AT TIME ZONE 'America/Sao_Paulo'), 'MM/YYYY') AS \"Mês\",\n       count(*) AS \"Criados\",\n       count(*) FILTER (WHERE NOT aberto) AS \"Já fechados\"\nFROM v_tickets\nWHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND criado_em >= date_trunc('year', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'\nGROUP BY date_trunc('month', criado_em AT TIME ZONE 'America/Sao_Paulo')\nORDER BY date_trunc('month', criado_em AT TIME ZONE 'America/Sao_Paulo')"
+        }
+      ],
+      "options": {
+        "xField": "Mês",
+        "orientation": "vertical",
+        "showValue": "auto",
+        "groupWidth": 0.7,
+        "barWidth": 0.9,
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 19,
+      "type": "barchart",
+      "title": "Aging dos tickets em aberto (dias úteis)",
+      "description": "Os tickets abertos agora, separados por há quantos dias úteis estão abertos. Verde: recém-chegados. Amarelo: vencem nos próximos dias, merecem atenção. Laranja e vermelho: já passaram do prazo de 5 dias úteis.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 37,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT f.nome AS \"Faixa\", count(t.id) AS \"Tickets\", f.ordem\nFROM (VALUES (1, '0–2 dias', 0, 2),\n             (2, '3–5 dias',   3, 5),\n             (3, '6–10 dias',  6, 10),\n             (4, '> 10 dias',  11, 100000)) AS f(ordem, nome, de, ate)\nLEFT JOIN v_tickets t ON t.aberto AND t.dias_uteis_aberto BETWEEN f.de AND f.ate\n     AND t.cliente IN ($cliente) AND t.prioridade_padrao IN ($prioridade)\n     AND t.responsavel IN ($responsavel) AND t.situacao IN ($situacao)\nGROUP BY f.ordem, f.nome ORDER BY f.ordem"
+        }
+      ],
+      "options": {
+        "xField": "Faixa",
+        "orientation": "vertical",
+        "showValue": "always",
+        "colorByField": "ordem",
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ordem"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": true,
+                  "tooltip": true
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 2
+                    },
+                    {
+                      "color": "orange",
+                      "value": 3
+                    },
+                    {
+                      "color": "red",
+                      "value": 4
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "type": "piechart",
+      "title": "Em aberto por status",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 37,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT situacao AS \"Status\", count(*) AS \"Tickets\" FROM v_tickets WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND aberto\nGROUP BY situacao ORDER BY 2 DESC"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "pieType": "donut",
+        "displayLabels": [
+          "value"
+        ],
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value"
+          ]
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 21,
+      "type": "row",
+      "title": "Prioridade e equipe",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 22,
+      "type": "stat",
+      "title": "Tickets criados no período, por prioridade",
+      "description": "Quantos tickets de cada prioridade foram abertos no período escolhido no canto superior direito (padrão: últimos 90 dias). Regra (tickets de 2026 em diante): tarefa no ClickUp com prioridade urgent/high = Alta; tarefa no ClickUp normal/low/sem prioridade = Média; sem tarefa no ClickUp (solicitação, dúvida, sugestão) = Baixa. Tickets anteriores usam o campo Prioridade do Zoho.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) FILTER (WHERE prioridade_ordem = 1 AND $__timeFilter(criado_em)) AS \"Alta\",\n       count(*) FILTER (WHERE prioridade_ordem = 2 AND $__timeFilter(criado_em)) AS \"Média\",\n       count(*) FILTER (WHERE prioridade_ordem = 3 AND $__timeFilter(criado_em)) AS \"Baixa\"\nFROM v_tickets WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alta"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Média"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Baixa"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 14,
+          "valueSize": 30
+        }
+      }
+    },
+    {
+      "id": 23,
+      "type": "stat",
+      "title": "Em aberto agora, por prioridade",
+      "description": "Quantos tickets de cada prioridade estão em aberto neste momento (não depende do período).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) FILTER (WHERE prioridade_ordem = 1 AND aberto) AS \"Alta\",\n       count(*) FILTER (WHERE prioridade_ordem = 2 AND aberto) AS \"Média\",\n       count(*) FILTER (WHERE prioridade_ordem = 3 AND aberto) AS \"Baixa\"\nFROM v_tickets WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alta"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Média"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Baixa"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 14,
+          "valueSize": 30
+        }
+      }
+    },
+    {
+      "id": 24,
+      "type": "bargauge",
+      "title": "Tempo típico de resolução, por prioridade",
+      "description": "Metade dos tickets de cada prioridade fechados no período foi resolvida em até esse número de dias úteis. Verde: dentro do prazo (5 dias úteis). Laranja: até 10. Vermelho: acima de 10.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 46,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT regexp_replace(prioridade_padrao, '^\\d+ - ', '') AS \"Prioridade\", percentile_cont(0.5) WITHIN GROUP (ORDER BY dias_uteis_resolucao) AS \"Dias úteis\"\nFROM v_tickets\nWHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND dias_uteis_resolucao IS NOT NULL AND $__timeFilter(fechado_em)\nGROUP BY prioridade_padrao, prioridade_ordem ORDER BY prioridade_ordem"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 18
+        },
+        "namePlacement": "left",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "maxVizHeight": 48,
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: dias úteis",
+          "decimals": 1,
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 5.01
+              },
+              {
+                "color": "red",
+                "value": 10.01
+              }
+            ]
+          },
+          "noValue": "Sem dados no período"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 25,
+      "type": "table",
+      "title": "Por responsável",
+      "description": "Em aberto e Vencidos mostram a situação atual; Fechados, mediana e % no prazo usam o período.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 54,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT responsavel AS \"Responsável\",\n       count(*) FILTER (WHERE aberto) AS \"Em aberto\",\n       count(*) FILTER (WHERE vencido) AS \"Vencidos\",\n       count(*) FILTER (WHERE NOT aberto AND $__timeFilter(fechado_em)) AS \"Fechados no período\",\n       percentile_cont(0.5) WITHIN GROUP (ORDER BY dias_uteis_resolucao)\n           FILTER (WHERE $__timeFilter(fechado_em)) AS \"Mediana (dias úteis)\",\n       100.0 * avg(resolvido_no_prazo::int) FILTER (WHERE $__timeFilter(fechado_em)) AS \"% no prazo\"\nFROM v_tickets\nWHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao)\nGROUP BY responsavel\nHAVING count(*) FILTER (WHERE aberto OR $__timeFilter(fechado_em)) > 0\nORDER BY \"Em aberto\" DESC, \"Fechados no período\" DESC"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "Nenhum registro"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Vencidos"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Fechados no período"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-BlPu"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mediana (dias úteis)"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "% no prazo"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 75
+                    },
+                    {
+                      "color": "green",
+                      "value": 90
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 26,
+      "type": "row",
+      "title": "Clientes",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 62,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 27,
+      "type": "table",
+      "title": "Clientes que mais abrem tickets (período selecionado)",
+      "description": "Ranking de clientes por tickets criados no período do seletor de tempo (padrão: 90 dias).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 63,
+        "w": 12,
+        "h": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT cliente AS \"Cliente\",\n       count(*) AS \"Tickets\",\n       round(count(*)::numeric / GREATEST(EXTRACT(epoch FROM ($__timeTo()::timestamptz - $__timeFrom()::timestamptz)) / 2592000, 1), 1) AS \"Média / 30 dias\",\n       count(*) FILTER (WHERE aberto) AS \"Em aberto\",\n       count(*) FILTER (WHERE vencido) AS \"Vencidos\",\n       max(criado_em) AS \"Último ticket\"\nFROM v_tickets\nWHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND $__timeFilter(criado_em)\nGROUP BY cliente\nORDER BY \"Tickets\" DESC\nLIMIT 20"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "Nenhum registro"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tickets"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-BlPu"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Vencidos"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Último ticket"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 28,
+      "type": "table",
+      "title": "Clientes em alta (últimos 30 dias × média dos 3 meses anteriores)",
+      "description": "Clientes com pelo menos 3 tickets nos últimos 30 dias e 50% acima da própria média dos 3 meses anteriores. Costuma indicar incidente, mudança no produto ou problema de integração. Não depende do seletor de período.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 63,
+        "w": 12,
+        "h": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH base AS (\n  SELECT cliente,\n         count(*) FILTER (WHERE criado_em >= now() - interval '30 days') AS ultimos30,\n         count(*) FILTER (WHERE criado_em <  now() - interval '30 days'\n                            AND criado_em >= now() - interval '120 days') / 3.0 AS media30\n  FROM v_tickets\n  WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND criado_em >= now() - interval '120 days' AND conta_id IS NOT NULL\n  GROUP BY cliente\n)\nSELECT cliente AS \"Cliente\",\n       ultimos30 AS \"Últimos 30 dias\",\n       round(media30, 1) AS \"Média por 30 dias (antes)\",\n       CASE WHEN media30 = 0 THEN NULL ELSE round(100 * (ultimos30 - media30) / media30) END AS \"Variação\",\n       CASE WHEN media30 = 0 THEN 'Novo' WHEN ultimos30 >= 2 * media30 THEN 'Disparou'\n            ELSE 'Acima da média' END AS \"Sinal\"\nFROM base\nWHERE ultimos30 >= 3 AND ultimos30 > 1.5 * media30\nORDER BY (ultimos30 - media30) DESC\nLIMIT 15"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "Nenhum registro"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Variação"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "noValue",
+                "value": "novo"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "orange",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sinal"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Disparou": {
+                        "color": "red",
+                        "index": 0
+                      },
+                      "Novo": {
+                        "color": "purple",
+                        "index": 1
+                      },
+                      "Acima da média": {
+                        "color": "orange",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 29,
+      "type": "row",
+      "title": "Tickets vencidos",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 74,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 30,
+      "type": "table",
+      "title": "Tickets vencidos (clique no número para abrir no Zoho)",
+      "description": "Ordenado por prioridade e depois pelos mais antigos.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 75,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT numero AS \"Nº\", assunto AS \"Assunto\", cliente AS \"Cliente\", prioridade_padrao AS \"Prioridade\",\n       responsavel AS \"Responsável\", situacao AS \"Status\",\n       dias_uteis_aberto AS \"Dias úteis\", criado_em AS \"Aberto em\",\n       CASE WHEN tarefas_clickup > 0 THEN 'abrir' END AS \"ClickUp\",\n       split_part(tarefas_clickup_urls, ' ', 1) AS clickup_url, web_url\nFROM v_tickets WHERE cliente IN ($cliente) AND prioridade_padrao IN ($prioridade) AND responsavel IN ($responsavel) AND situacao IN ($situacao) AND vencido\nORDER BY prioridade_ordem, dias_uteis_aberto DESC"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "Nenhum ticket vencido no momento"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "web_url"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "clickup_url"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Nº"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Abrir no Zoho Desk",
+                    "url": "${__data.fields.web_url}",
+                    "targetBlank": true
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ClickUp"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Abrir tarefa no ClickUp",
+                    "url": "${__data.fields.clickup_url}",
+                    "targetBlank": true
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 80
+              },
+              {
+                "id": "noValue",
+                "value": "—"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dias úteis"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "orange",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Aberto em"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:DD/MM/YYYY HH:mm"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 31,
+      "type": "stat",
+      "title": "Última sincronização com o Zoho",
+      "description": "Quando o sync buscou dados do Zoho Desk pela última vez. Deve ser no máximo ~10 minutos atrás.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "zohodesk-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 85,
+        "w": 6,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "zohodesk-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT extract(epoch FROM valor::timestamptz) * 1000 FROM sync_estado WHERE chave = 'ultimo_sync'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    }
+  ]
+}

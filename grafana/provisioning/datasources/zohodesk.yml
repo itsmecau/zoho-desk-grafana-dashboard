@@ -1,0 +1,15 @@
+apiVersion: 1
+datasources:
+  - name: ZohoDesk (Postgres)
+    uid: zohodesk-pg
+    type: grafana-postgresql-datasource
+    url: postgres:5432
+    user: grafana_ro
+    isDefault: true
+    jsonData:
+      database: zohodesk
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: false
+    secureJsonData:
+      password: $GRAFANA_DB_PASSWORD

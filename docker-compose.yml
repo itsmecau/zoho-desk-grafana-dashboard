@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: zohodesk
+      POSTGRES_USER: zohodesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zohodesk -d zohodesk"]
+      interval: 5s
+      retries: 20
+
+  sync:
+    build: ./sync
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://zohodesk:${POSTGRES_PASSWORD}@postgres:5432/zohodesk
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
+      ZOHO_CLIENT_ID: ${ZOHO_CLIENT_ID}
+      ZOHO_CLIENT_SECRET: ${ZOHO_CLIENT_SECRET}
+      ZOHO_REFRESH_TOKEN: ${ZOHO_REFRESH_TOKEN}
+      ZOHO_ORG_ID: ${ZOHO_ORG_ID}
+      ZOHO_ACCOUNTS_URL: ${ZOHO_ACCOUNTS_URL:-https://accounts.zoho.com}
+      ZOHO_DESK_URL: ${ZOHO_DESK_URL:-https://desk.zoho.com}
+      SYNC_INTERVAL_MINUTES: ${SYNC_INTERVAL_MINUTES:-10}
+      FULL_SYNC_HOURS: ${FULL_SYNC_HOURS:-24}
+      HOLIDAY_SUBDIV: ${HOLIDAY_SUBDIV:-}
+      EXTRA_HOLIDAYS: ${EXTRA_HOLIDAYS:-}
+      ZOHO_GRAVAR_PRIORIDADE: ${ZOHO_GRAVAR_PRIORIDADE:-false}
+      ZOHO_LIMITE_GRAVACOES_POR_CICLO: ${ZOHO_LIMITE_GRAVACOES_POR_CICLO:-50}
+      CLICKUP_TOKEN: ${CLICKUP_TOKEN:-}
+      CLICKUP_TEAM_ID: ${CLICKUP_TEAM_ID:-}
+    volumes:
+      - ./backups:/app/backups
+
+  grafana:
+    image: grafana/grafana-oss:11.3.0
+    restart: unless-stopped
+    depends_on: [postgres]
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_DEFAULT_LOCALE: pt-BR
+      # endereço usado nos links dos e-mails de alerta (ex.: http://192.168.0.10:3000)
+      GF_SERVER_ROOT_URL: ${GRAFANA_URL:-http://localhost:3000}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
+      # webhook do espaço do Google Chat (opcional; hoje os alertas vão por e-mail)
+      GOOGLE_CHAT_WEBHOOK_URL: ${GOOGLE_CHAT_WEBHOOK_URL:-https://chat.googleapis.com/v1/spaces/CONFIGURAR/messages}
+      # envio de e-mail dos alertas
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com:587}
+      GF_SMTP_USER: ${SMTP_USER:-}
+      GF_SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      GF_SMTP_FROM_ADDRESS: ${SMTP_FROM:-${SMTP_USER:-alertas@example.com}}
+      GF_SMTP_FROM_NAME: Alertas Suporte (Zoho Desk)
+      GF_SMTP_STARTTLS_POLICY: MandatoryStartTLS
+      ALERTA_EMAILS: ${ALERTA_EMAILS:-configurar@example.com}
+    volumes:
+      - grafana:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      # modelo próprio (em português) para os e-mails de alerta
+      - ./grafana/emails/ng_alert_notification.html:/usr/share/grafana/public/emails/ng_alert_notification.html:ro
+      - ./grafana/emails/ng_alert_notification.txt:/usr/share/grafana/public/emails/ng_alert_notification.txt:ro
+
+volumes:
+  pgdata:
+  grafana:

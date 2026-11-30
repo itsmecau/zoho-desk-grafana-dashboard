@@ -1,0 +1,158 @@
+# Alertas do dashboard Zoho Desk, enviados por e-mail.
+# Destinatários: ALERTA_EMAILS no .env (separados por ;). Conta de envio: SMTP_* no .env.
+# O contato do Google Chat fica pronto para uso futuro (GOOGLE_CHAT_WEBHOOK_URL).
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: E-mail - Suporte
+    receivers:
+      - uid: zd-email
+        type: email
+        disableResolveMessage: false
+        settings:
+          addresses: $ALERTA_EMAILS
+          singleEmail: true
+          subject: '{{ .CommonLabels.alertname }}{{ if .CommonLabels.numero }} - #{{ .CommonLabels.numero }}{{ end }}{{ if eq .Status "resolved" }} (resolvido){{ end }}'
+          message: '{{ template "zd.mensagem" . }}'
+  - orgId: 1
+    name: Google Chat - Suporte
+    receivers:
+      - uid: zd-googlechat
+        type: googlechat
+        disableResolveMessage: false
+        settings:
+          url: $GOOGLE_CHAT_WEBHOOK_URL
+          title: '{{ template "zd.titulo" . }}'
+          message: '{{ template "zd.mensagem" . }}'
+
+templates:
+  - orgId: 1
+    name: zd-mensagens
+    template: |
+      {{ define "zd.titulo" }}{{ if eq .Status "firing" }}🔴{{ else }}✅{{ end }} {{ .CommonLabels.alertname }}{{ if eq .Status "resolved" }} (resolvido){{ end }}{{ end }}
+      {{ define "zd.assunto" }}[Alerta Suporte] {{ .CommonLabels.alertname }}{{ if eq .Status "resolved" }} - resolvido{{ end }}{{ end }}
+      {{ define "zd.mensagem" }}{{ range .Alerts }}{{ if eq .Status "firing" }}• {{ .Annotations.resumo }}{{ else }}• Resolvido: {{ .Annotations.resumo }}{{ end }}{{ if .Annotations.link }}
+        {{ .Annotations.link }}{{ end }}
+      {{ end }}{{ end }}
+
+policies:
+  - orgId: 1
+    receiver: E-mail - Suporte
+    group_by: ['alertname', 'numero']   # um e-mail por ticket
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 24h        # lembra de novo 1x por dia enquanto continuar
+    routes:
+      - receiver: E-mail - Suporte
+        object_matchers: [['tipo', '=', 'cliente_insistindo']]
+        repeat_interval: 12h    # cliente insistindo: lembra 2x por dia enquanto ninguém responder
+      - receiver: E-mail - Suporte
+        object_matchers: [['tipo', '=', 'sync']]
+        repeat_interval: 2h
+
+groups:
+  - orgId: 1
+    name: Suporte - Zoho Desk
+    folder: Suporte
+    interval: 5m
+    rules:
+      - uid: zd-ticket-vencido
+        title: Ticket Vencido
+        condition: C
+        noDataState: OK
+        execErrState: Error
+        for: 0m
+        labels: {tipo: ticket_vencido}
+        annotations:
+          resumo: 'Ticket #{{ $labels.numero }} · {{ $labels.cliente }} · {{ $labels.prioridade }} · aberto há {{ $values.A.Value }} dias úteis · {{ $labels.assunto }}'
+          dias: '{{ $values.A.Value }}'
+          link: '{{ $labels.link }}'
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: zohodesk-pg
+            model:
+              refId: A
+              format: table
+              editorMode: code
+              rawQuery: true
+              rawSql: |
+                SELECT numero, cliente, left(coalesce(assunto, ''), 80) AS assunto,
+                       regexp_replace(prioridade_padrao, '^\d+ - ', '') AS prioridade,
+                       responsavel, situacao AS status,
+                       to_char(criado_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY HH24:MI') AS aberto_em,
+                       web_url AS link, dias_uteis_aberto AS dias
+                FROM v_tickets WHERE vencido
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A,
+                    conditions: [{evaluator: {type: gt, params: [0]}}]}
+
+      - uid: zd-cliente-insistindo
+        title: Cliente Aguardando Resposta
+        condition: C
+        noDataState: OK
+        execErrState: Error
+        for: 0m
+        labels: {tipo: cliente_insistindo}
+        annotations:
+          resumo: 'Ticket #{{ $labels.numero }} · {{ $labels.cliente }} · {{ $values.A.Value }} mensagens seguidas do cliente sem resposta da equipe (desde {{ $labels.desde }}) · {{ $labels.assunto }}'
+          mensagens: '{{ $values.A.Value }}'
+          link: '{{ $labels.link }}'
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: zohodesk-pg
+            model:
+              refId: A
+              format: table
+              editorMode: code
+              rawQuery: true
+              rawSql: |
+                SELECT numero, cliente, left(coalesce(assunto, ''), 80) AS assunto, web_url AS link,
+                       regexp_replace(prioridade_padrao, '^\d+ - ', '') AS prioridade,
+                       responsavel, situacao AS status,
+                       to_char(msgs_cliente_desde AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY HH24:MI') AS desde,
+                       msgs_cliente_seguidas AS mensagens
+                FROM v_tickets
+                WHERE aberto
+                  AND msgs_cliente_seguidas >= (SELECT valor::int FROM config WHERE chave = 'alerta_msgs_cliente_seguidas')
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A,
+                    conditions: [{evaluator: {type: gt, params: [0]}}]}
+
+      - uid: zd-sync-parado
+        title: Sync do Zoho Parado
+        condition: C
+        noDataState: Alerting
+        execErrState: Error
+        for: 10m
+        labels: {tipo: sync}
+        annotations:
+          resumo: 'Os dados do dashboard não são atualizados há {{ $values.A.Value }} minutos. Verifique se o Docker está aberto e veja o log: docker compose logs --tail 50 sync'
+          minutos: '{{ $values.A.Value }}'
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: zohodesk-pg
+            model:
+              refId: A
+              format: table
+              editorMode: code
+              rawQuery: true
+              rawSql: |
+                SELECT round(extract(epoch FROM now() - valor::timestamptz) / 60) AS minutos
+                FROM sync_estado WHERE chave = 'ultimo_sync'
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A,
+                    conditions: [{evaluator: {type: gt, params: [30]}}]}
+
+# regras antigas removidas
+deleteRules:
+  - orgId: 1
+    uid: zd-alta-sem-responsavel
+  - orgId: 1
+    uid: zd-cliente-disparou

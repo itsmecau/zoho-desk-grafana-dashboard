@@ -1,0 +1,12 @@
+# segredos e dados locais
+.env
+backups/
+*.csv
+
+# Python
+__pycache__/
+*.pyc
+
+# sistema
+.DS_Store
+Thumbs.db

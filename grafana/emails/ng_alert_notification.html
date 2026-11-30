@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{{ Subject .Subject .TemplateData "{{ .Title }}" }}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f3f4f6;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2937;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
+
+  <tr><td style="padding:0 4px 12px 4px;font-size:13px;color:#6b7280;">
+    Alerta automático · Dashboard de Suporte (Zoho Desk)
+  </td></tr>
+
+  {{ range .Alerts.Firing }}
+  <tr><td style="padding-bottom:16px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff;border:1px solid #e5e7eb;border-radius:8px;">
+      <tr><td style="background-color:#b42318;border-radius:8px 8px 0 0;padding:16px 20px;color:#ffffff;">
+        <div style="font-size:12px;letter-spacing:0.5px;text-transform:uppercase;opacity:0.9;">Atenção</div>
+        <div style="font-size:20px;font-weight:600;margin-top:2px;">{{ .Labels.alertname }}{{ if .Labels.numero }} · #{{ .Labels.numero }}{{ end }}</div>
+      </td></tr>
+      <tr><td style="padding:20px;">
+        {{ if .Labels.numero }}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;line-height:20px;">
+          {{ if .Labels.cliente }}<tr><td style="padding:6px 0;color:#6b7280;width:170px;vertical-align:top;">Cliente</td><td style="padding:6px 0;font-weight:600;">{{ .Labels.cliente }}</td></tr>{{ end }}
+          {{ if .Labels.assunto }}<tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;">Assunto</td><td style="padding:6px 0;">{{ .Labels.assunto }}</td></tr>{{ end }}
+          {{ if .Labels.prioridade }}<tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;">Prioridade</td><td style="padding:6px 0;">{{ .Labels.prioridade }}</td></tr>{{ end }}
+          {{ if .Labels.responsavel }}<tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;">Responsável</td><td style="padding:6px 0;">{{ .Labels.responsavel }}</td></tr>{{ end }}
+          {{ if .Labels.status }}<tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;">Status</td><td style="padding:6px 0;">{{ .Labels.status }}</td></tr>{{ end }}
+          {{ if .Labels.aberto_em }}<tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;">Aberto em</td><td style="padding:6px 0;">{{ .Labels.aberto_em }}</td></tr>{{ end }}
+          {{ if .Annotations.dias }}<tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;">Tempo em aberto</td><td style="padding:6px 0;font-weight:600;color:#b42318;">{{ .Annotations.dias }} dias úteis (prazo: 5)</td></tr>{{ end }}
+          {{ if .Annotations.mensagens }}<tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;">Mensagens sem resposta</td><td style="padding:6px 0;font-weight:600;color:#b42318;">{{ .Annotations.mensagens }} mensagens seguidas do cliente</td></tr>{{ end }}
+          {{ if .Labels.desde }}<tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;">Aguardando desde</td><td style="padding:6px 0;">{{ .Labels.desde }}</td></tr>{{ end }}
+        </table>
+        {{ else }}
+        <div style="font-size:14px;line-height:21px;">{{ .Annotations.resumo }}</div>
+        {{ end }}
+        {{ if .Labels.link }}
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;">
+          <tr><td style="background-color:#1d4ed8;border-radius:6px;">
+            <a href="{{ .Labels.link }}" style="display:inline-block;padding:10px 18px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;">Abrir ticket no Zoho Desk</a>
+          </td></tr>
+        </table>
+        {{ end }}
+      </td></tr>
+    </table>
+  </td></tr>
+  {{ end }}
+
+  {{ range .Alerts.Resolved }}
+  <tr><td style="padding-bottom:16px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff;border:1px solid #e5e7eb;border-radius:8px;">
+      <tr><td style="background-color:#067647;border-radius:8px 8px 0 0;padding:16px 20px;color:#ffffff;">
+        <div style="font-size:12px;letter-spacing:0.5px;text-transform:uppercase;opacity:0.9;">Resolvido</div>
+        <div style="font-size:20px;font-weight:600;margin-top:2px;">{{ .Labels.alertname }}{{ if .Labels.numero }} · #{{ .Labels.numero }}{{ end }}</div>
+      </td></tr>
+      <tr><td style="padding:20px;font-size:14px;line-height:20px;">
+        {{ if .Labels.numero }}
+        O ticket <strong>#{{ .Labels.numero }}</strong>{{ if .Labels.cliente }} de <strong>{{ .Labels.cliente }}</strong>{{ end }} não está mais nessa situação.
+        {{ if .Labels.assunto }}<div style="margin-top:6px;color:#6b7280;">{{ .Labels.assunto }}</div>{{ end }}
+        {{ else }}
+        A situação foi normalizada.
+        {{ end }}
+        {{ if .Labels.link }}
+        <div style="margin-top:14px;"><a href="{{ .Labels.link }}" style="color:#1d4ed8;font-weight:600;text-decoration:none;">Abrir ticket no Zoho Desk</a></div>
+        {{ end }}
+      </td></tr>
+    </table>
+  </td></tr>
+  {{ end }}
+
+  <tr><td style="padding:4px 4px 0 4px;font-size:12px;line-height:18px;color:#6b7280;">
+    <a href="{{ .AppUrl }}d/zohodesk-operacional" style="color:#1d4ed8;text-decoration:none;">Abrir o dashboard</a>
+    · Este e-mail é enviado automaticamente. Você recebe porque está na lista de alertas do suporte.
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>

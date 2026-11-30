@@ -1,0 +1,18 @@
+{{ range .Alerts.Firing }}ATENÇÃO: {{ .Labels.alertname }}{{ if .Labels.numero }} - #{{ .Labels.numero }}{{ end }}
+{{ if .Labels.numero }}{{ if .Labels.cliente }}Cliente: {{ .Labels.cliente }}
+{{ end }}{{ if .Labels.assunto }}Assunto: {{ .Labels.assunto }}
+{{ end }}{{ if .Labels.prioridade }}Prioridade: {{ .Labels.prioridade }}
+{{ end }}{{ if .Labels.responsavel }}Responsável: {{ .Labels.responsavel }}
+{{ end }}{{ if .Labels.status }}Status: {{ .Labels.status }}
+{{ end }}{{ if .Labels.aberto_em }}Aberto em: {{ .Labels.aberto_em }}
+{{ end }}{{ if .Annotations.dias }}Tempo em aberto: {{ .Annotations.dias }} dias úteis (prazo: 5)
+{{ end }}{{ if .Annotations.mensagens }}Mensagens sem resposta: {{ .Annotations.mensagens }} mensagens seguidas do cliente
+{{ end }}{{ if .Labels.desde }}Aguardando desde: {{ .Labels.desde }}
+{{ end }}{{ else }}{{ .Annotations.resumo }}
+{{ end }}{{ if .Labels.link }}Abrir no Zoho Desk: {{ .Labels.link }}
+{{ end }}
+{{ end }}{{ range .Alerts.Resolved }}RESOLVIDO: {{ .Labels.alertname }}{{ if .Labels.numero }} - #{{ .Labels.numero }}{{ end }}
+{{ if .Labels.cliente }}Cliente: {{ .Labels.cliente }}
+{{ end }}{{ if .Labels.link }}Abrir no Zoho Desk: {{ .Labels.link }}
+{{ end }}
+{{ end }}Dashboard: {{ .AppUrl }}d/zohodesk-operacional

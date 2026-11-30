@@ -10,7 +10,10 @@
 >
 > *All data shown in this repository is fictitious.*
 
-![Dashboard (dados fictícios)](docs/img/01-visao-geral-e-resolucao.png)
+<p align="center">
+  <img src="docs/img/dashboard-visao-completa.png" alt="Visão completa do dashboard (dados fictícios)" width="720">
+  <br><sub>Visão completa do dashboard — <b>dados fictícios</b></sub>
+</p>
 
 ## Por que existe
 
@@ -70,6 +73,8 @@ pronto com um comando.
 - Ticket vencido.
 - Cliente com 3 ou mais mensagens seguidas sem resposta da equipe.
 - Sync parado.
+
+![Visão geral e resolução](docs/img/01-visao-geral-e-resolucao.png)
 
 | CSAT e fila | Prioridade e equipe |
 |---|---|
